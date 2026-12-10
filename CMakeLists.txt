@@ -25,7 +25,7 @@ endif()
 # FetchContent_MakeAvailable(googletest)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/*.cpp")
-# file(GLOB_RECURSE TESTS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/*.cpp")
+file(GLOB_RECURSE TESTS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tests/*.cpp")
 
 add_library(${PROJECT_NAME}_lib INTERFACE)
 target_include_directories(${PROJECT_NAME}_lib INTERFACE ${CMAKE_SOURCE_DIR}/include)
@@ -38,9 +38,10 @@ target_link_options(${PROJECT_NAME}_lib INTERFACE
 )
 
 add_executable(${PROJECT_NAME} ${SOURCES})
-# add_executable(${PROJECT_NAME}_tests ${TESTS})
+add_executable(${PROJECT_NAME}_tests ${TESTS})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_lib)
+target_link_libraries(${PROJECT_NAME}_tests PRIVATE ${PROJECT_NAME}_lib)
 # target_link_libraries(${PROJECT_NAME}_tests PRIVATE ${PROJECT_NAME}_lib GTest::gtest_main)
 
 # enable_testing()
