@@ -340,8 +340,7 @@ constexpr void set_bit(std::vector<Block>& blocks, std::uint64_t Block::* field,
   const std::string_view text = out.text;
   const std::size_t nb = (text.size() + kBlockSize - 1) / kBlockSize;
 
-  // 1. Classify every 64-byte block (scalar loop; SIMD would replace only
-  // this).
+  // 1. Classify every 64-byte block
   std::vector<Masks> raw(nb);
   out.blocks.resize(nb);
   for (std::size_t b = 0; b < nb; ++b) {
@@ -368,8 +367,7 @@ constexpr void set_bit(std::vector<Block>& blocks, std::uint64_t Block::* field,
 
   // 3. Everything else: whole-word bit operations with 1-bit carries across
   // blocks.
-  std::uint64_t carry_newline =
-      1;  // virtual '\n' before the input => offset 0 is a line start
+  std::uint64_t carry_newline = 1;
   std::uint64_t carry_blank = 0;
   for (std::size_t b = 0; b < nb; ++b) {
     Block& k = out.blocks[b];
@@ -391,7 +389,6 @@ constexpr void set_bit(std::vector<Block>& blocks, std::uint64_t Block::* field,
     k.followed_by_blank_or_eol =
         (((ws | ~k.valid) >> 1) | (next_ws0 << 63)) & k.valid;
 
-    // The demo's visual core:
     k.possible_comments = m.hash & ~k.quoted_region;
 
     const std::uint64_t live = k.possible_comments & ~k.opaque_region;
@@ -409,8 +406,6 @@ constexpr void set_bit(std::vector<Block>& blocks, std::uint64_t Block::* field,
         (m.hash | m.colon | m.single_quote | m.double_quote) & k.valid;
     k.ambiguous = candidates & ~k.confirmed & ~k.opaque;
 
-    // Internal consistency between the sequential pass and the bit-parallel
-    // masks.
     const bool regions_disjoint = ((k.quoted_region & k.opaque_region) |
                                    (k.quoted_region & k.comment_region) |
                                    (k.opaque_region & k.comment_region)) == 0;
