@@ -38,7 +38,7 @@ using Field = std::uint64_t Masks::*;
   assert(block.size() <= kBlockSize);
   Masks m;
   const std::size_t n = std::min(block.size(), kBlockSize);
-  for (std::size_t i = 0; i < n; ++i) {
+  for (auto i{0uz}; i < n; ++i) {
     const std::uint64_t bit = std::uint64_t{1} << i;
     switch (block[i]) {
       case '\'':
@@ -343,7 +343,7 @@ constexpr void set_bit(std::vector<Block>& blocks, std::uint64_t Block::* field,
   // 1. Classify every 64-byte block
   std::vector<Masks> raw(nb);
   out.blocks.resize(nb);
-  for (std::size_t b = 0; b < nb; ++b) {
+  for (auto b{0uz}; b < nb; ++b) {
     const std::size_t off = b * kBlockSize;
     const std::size_t len = std::min(kBlockSize, text.size() - off);
     raw[b] = classify_block(text.substr(off, len));
@@ -360,16 +360,16 @@ constexpr void set_bit(std::vector<Block>& blocks, std::uint64_t Block::* field,
     detail::set_range(out.blocks, &Block::opaque_region, r.begin, r.end);
   for (const Range& r : res.comment)
     detail::set_range(out.blocks, &Block::comment_region, r.begin, r.end);
-  for (std::size_t p : res.comment_starts)
+  for (auto p : res.comment_starts)
     detail::set_bit(out.blocks, &Block::comment_start, p);
-  for (std::size_t p : res.block_headers)
+  for (auto p : res.block_headers)
     detail::set_bit(out.blocks, &Block::block_header, p);
 
   // 3. Everything else: whole-word bit operations with 1-bit carries across
   // blocks.
   std::uint64_t carry_newline = 1;
   std::uint64_t carry_blank = 0;
-  for (std::size_t b = 0; b < nb; ++b) {
+  for (auto b{0uz}; b < nb; ++b) {
     Block& k = out.blocks[b];
     const Masks& m = k.raw;
 
